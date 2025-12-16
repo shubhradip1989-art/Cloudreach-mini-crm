@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CloudReach Solutions – Pipeline Insights</title>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 30px;
+    }
+    h2 {
+      text-align: center;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 8px;
+    }
+    .metric {
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>Sales Pipeline – Insights</h2>
+
+  <div class="card">
+    <div>Total Leads: <span class="metric" id="totalLeads">0</span></div>
+    <div>Total Pipeline Value (€): <span class="metric" id="pipelineValue">0</span></div>
+    <div>Conversion Rate (%): <span class="metric" id="conversionRate">0</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Leads by Stage</h3>
+    <ul id="stageCounts"></ul>
+  </div>
+
+  <script>
+    // 🔥 Firebase configuration
+    const firebaseConfig = {
+  apiKey: "AIzaSyAZj1VwJbEGYKwlqXx7Z6nSt15kKA_a-tA",
+  authDomain: "cloudreach-mini-crm.firebaseapp.com",
+  projectId: "cloudreach-mini-crm",
+  storageBucket: "cloudreach-mini-crm.firebasestorage.app",
+  messagingSenderId: "1061531753268",
+  appId: "1:1061531753268:web:d5f325853f4ec7d0182361"
+};
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const totalLeadsEl = document.getElementById("totalLeads");
+    const pipelineValueEl = document.getElementById("pipelineValue");
+    const conversionRateEl = document.getElementById("conversionRate");
+    const stageCountsEl = document.getElementById("stageCounts");
+
+    db.collection("leads").onSnapshot(snapshot => {
+      let totalLeads = snapshot.size;
+      let pipelineValue = 0;
+      let wonCount = 0;
+
+      const stageCounts = {
+        New: 0,
+        Contacted: 0,
+        Qualified: 0,
+        Proposal: 0,
+        Won: 0,
+        Lost: 0
+      };
+
+      snapshot.forEach(doc => {
+        const lead = doc.data();
+        stageCounts[lead.stage]++;
+
+        if (lead.stage !== "Lost") {
+          pipelineValue += lead.dealValue || 0;
+        }
+        if (lead.stage === "Won") {
+          wonCount++;
+        }
+      });
+
+      totalLeadsEl.innerText = totalLeads;
+      pipelineValueEl.innerText = pipelineValue;
+      conversionRateEl.innerText =
+        totalLeads > 0 ? ((wonCount / totalLeads) * 100).toFixed(1) : 0;
+
+      stageCountsEl.innerHTML = "";
+      for (const stage in stageCounts) {
+        const li = document.createElement("li");
+        li.innerText = `${stage}: ${stageCounts[stage]}`;
+        stageCountsEl.appendChild(li);
+      }
+    });
+  </script>
+</body>
+</html>

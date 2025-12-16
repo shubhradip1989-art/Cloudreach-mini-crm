@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CloudReach Solutions – Contact Sales</title>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 40px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+    }
+    h2 {
+      text-align: center;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .message {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Contact Sales</h2>
+
+    <input id="companyName" placeholder="Company Name" required />
+    <input id="contactName" placeholder="Contact Name" required />
+    <input id="email" type="email" placeholder="Email" required />
+    <input id="dealValue" type="number" placeholder="Estimated Deal Value (€)" required />
+    <textarea id="notes" placeholder="Notes"></textarea>
+
+    <button onclick="submitLead()">Submit</button>
+
+    <div class="message" id="message"></div>
+  </div>
+
+  <script>
+    // 🔥 1. Firebase configuration
+  const firebaseConfig = {
+  apiKey: "AIzaSyAZj1VwJbEGYKwlqXx7Z6nSt15kKA_a-tA",
+  authDomain: "cloudreach-mini-crm.firebaseapp.com",
+  projectId: "cloudreach-mini-crm",
+  storageBucket: "cloudreach-mini-crm.firebasestorage.app",
+  messagingSenderId: "1061531753268",
+  appId: "1:1061531753268:web:d5f325853f4ec7d0182361"
+};
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // 🔥 2. Submit lead to Firestore
+    function submitLead() {
+      const companyName = document.getElementById("companyName").value;
+      const contactName = document.getElementById("contactName").value;
+      const email = document.getElementById("email").value;
+      const dealValue = Number(document.getElementById("dealValue").value);
+      const notes = document.getElementById("notes").value;
+      const message = document.getElementById("message");
+
+      if (!companyName || !contactName || !email || !dealValue) {
+        message.style.color = "red";
+        message.innerText = "Please fill in all required fields.";
+        return;
+      }
+
+      db.collection("leads").add({
+        companyName,
+        contactName,
+        email,
+        dealValue,
+        notes,
+        stage: "New",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      })
+      .then(() => {
+        message.style.color = "green";
+        message.innerText = "Thank you! Your enquiry has been submitted.";
+        document.querySelectorAll("input, textarea").forEach(el => el.value = "");
+      })
+      .catch(error => {
+        message.style.color = "red";
+        message.innerText = "Error submitting lead.";
+        console.error(error);
+      });
+    }
+  </script>
+</body>
+</html>
